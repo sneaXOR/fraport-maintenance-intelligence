@@ -1,0 +1,69 @@
+{
+  "site": "Synthetic Terminal Campus",
+  "asset_aliases": {
+    "sap": {
+      "000000014": "DOOR-N-014",
+      "EQ-N-018": "LIGHT-N-018",
+      "EQ-N-031": "CABINET-N-031",
+      "EQ-N-042": "LIGHT-N-042",
+      "EQ-N-043": "CABINET-N-043",
+      "EQ-N-044": "LIGHT-N-044",
+      "EQ-N-050": "DOOR-N-050"
+    },
+    "crm": {
+      "door-north-14": "DOOR-N-014",
+      "south-tap-11": "TAP-S-011",
+      "ah-s-02": "AIR-S-002",
+      "south-tap-15": "TAP-S-015",
+      "north-light-46": "LIGHT-N-046",
+      "north-cabinet-51": "CABINET-N-051"
+    }
+  },
+  "additional_assets": {
+    "LIGHT-N-042": "NORTH-LOBBY",
+    "CABINET-N-043": "NORTH-SERVICE",
+    "LIGHT-N-044": "NORTH-SERVICE",
+    "DOOR-N-050": "NORTH-LOBBY",
+    "TAP-S-015": "SOUTH-LOBBY",
+    "LIGHT-N-046": "NORTH-LOBBY",
+    "CABINET-N-051": "NORTH-SERVICE"
+  },
+  "equipment": {
+    "DOOR-N-014": "North lobby automatic door",
+    "LIGHT-N-018": "North lobby ceiling light",
+    "CABINET-N-031": "North service switchboard",
+    "TAP-S-011": "South lobby washbasin tap",
+    "AIR-S-002": "South service air handler",
+    "LIGHT-N-042": "North lobby signage lighting",
+    "CABINET-N-043": "North service auxiliary cabinet",
+    "LIGHT-N-044": "North service task light",
+    "DOOR-N-050": "North lobby gate drive",
+    "TAP-S-015": "South lobby service tap",
+    "LIGHT-N-046": "North lobby entrance light",
+    "CABINET-N-051": "North service distribution panel"
+  },
+  "locations": {
+    "NORTH-LOBBY": "North lobby",
+    "NORTH-SERVICE": "North service room",
+    "SOUTH-LOBBY": "South lobby",
+    "SOUTH-SERVICE": "South service room"
+  },
+  "teams": {
+    "Doors": {
+      "id": "FM-DOORS",
+      "label": "Access & doors"
+    },
+    "Electrical": {
+      "id": "FM-ELEC",
+      "label": "Electrical response"
+    },
+    "Plumbing": {
+      "id": "FM-WATER",
+      "label": "Water services"
+    },
+    "HVAC": {
+      "id": "FM-AIR",
+      "label": "Building climate"
+    }
+  }
+}

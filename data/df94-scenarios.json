@@ -1,0 +1,50 @@
+{
+  "name": "Illustrative airport dispatch configuration",
+  "site": "DEMO-CAMPUS",
+  "timezone": "Europe/Berlin",
+  "priorities": {
+    "P1": {"label": "P1 · urgent operator review", "terms": ["smoke", "rauch", "water near live equipment"]},
+    "P2": {"label": "P2 · service disrupted", "terms": ["out of service", "ausgefallen", "nicht funktionsfähig"]},
+    "P3": {"label": "P3 · routine defect", "terms": ["dripping", "tropft", "flickering", "flackert", "rattling", "klappert"]}
+  },
+  "trades": {
+    "Doors": ["automatic door", "automatic gate", "automatiktür", "türantrieb"],
+    "Electrical": ["light", "lighting", "light fixture", "leuchte", "beleuchtung", "switchboard", "schaltschrank"],
+    "Plumbing": ["tap", "toilet", "pipe", "wasserhahn", "abfluss"],
+    "HVAC": ["ventilation", "lüftung", "air handling", "luftgerät"]
+  },
+  "locations": {
+    "NORTH-LOBBY": ["north lobby", "foyer nord"],
+    "NORTH-SERVICE": ["north service room", "technikraum nord"],
+    "SOUTH-LOBBY": ["south lobby", "foyer süd"],
+    "SOUTH-SERVICE": ["south service room", "technikraum süd"]
+  },
+  "assets": {
+    "DOOR-N-014": "NORTH-LOBBY",
+    "LIGHT-N-018": "NORTH-LOBBY",
+    "CABINET-N-031": "NORTH-SERVICE",
+    "TAP-S-011": "SOUTH-LOBBY",
+    "AIR-S-002": "SOUTH-SERVICE"
+  },
+  "providers": [
+    {"name": "Demo Doors A", "trade": "Doors", "locations": ["NORTH-LOBBY"], "start": "2026-01-01", "end": "2027-01-01"},
+    {"name": "Demo Electrical Legacy", "trade": "Electrical", "locations": ["NORTH-LOBBY", "NORTH-SERVICE"], "start": "2026-01-01", "end": "2026-11-01"},
+    {"name": "Demo Electrical North", "trade": "Electrical", "locations": ["NORTH-LOBBY", "NORTH-SERVICE"], "start": "2026-11-01", "end": "2027-01-01"},
+    {"name": "Demo Plumbing A", "trade": "Plumbing", "locations": ["SOUTH-LOBBY"], "start": "2026-01-01", "end": "2027-01-01"},
+    {"name": "Demo Plumbing B", "trade": "Plumbing", "locations": ["SOUTH-LOBBY"], "start": "2026-01-01", "end": "2027-01-01"}
+  ],
+  "prior": [
+    {"caseNumber": "1008", "createdAt": "2026-11-25T07:56:00+01:00", "site": "DEMO-CAMPUS", "description": "Automatic door out of service in north lobby", "assetId": "DOOR-N-014"},
+    {"caseNumber": "1007", "createdAt": "2026-11-25T07:38:00+01:00", "site": "DEMO-CAMPUS", "description": "Automatic door out of service in north lobby", "assetId": "DOOR-N-014", "closedAt": "2026-11-25T07:50:00+01:00"}
+  ],
+  "cases": [
+    {"QMNUM": "2011", "RECEIVED_AT": "2026-11-25T08:06:00+01:00", "WERK": "DEMO-CAMPUS", "QMTXT": "Beleuchtung flackert im Foyer Nord", "EQUNR": "LIGHT-N-018", "TPLNR": "NORTH-LOBBY", "PRIOK": "3", "AUART": "REACTIVE"},
+    {"QMNUM": "2012", "RECEIVED_AT": "2026-11-25T08:12:00+01:00", "WERK": "DEMO-CAMPUS", "QMTXT": "Automatiktür im Foyer Nord ausgefallen", "EQUNR": "DOOR-N-014", "TPLNR": "NORTH-LOBBY"},
+    {"caseNumber": "1013", "createdAt": "2026-11-25T08:15:00+01:00", "site": "DEMO-CAMPUS", "description": "Ventilation out of service in south service room", "assetId": "AIR-S-002"},
+    {"caseNumber": "1014", "createdAt": "2026-11-25T08:18:00+01:00", "site": "DEMO-CAMPUS", "description": "Tap dripping in south lobby", "assetId": "TAP-S-011"},
+    {"QMNUM": "2015", "RECEIVED_AT": "2026-11-25T08:23:00+01:00", "WERK": "DEMO-CAMPUS", "QMTXT": "Rauch am Schaltschrank im Technikraum Nord", "EQUNR": "CABINET-N-031"},
+    {"caseNumber": "1016", "createdAt": "2026-11-25T08:28:00+01:00", "site": "DEMO-CAMPUS", "description": "Light fixture flickering in north lobby", "functionalLocation": "SOUTH-LOBBY"},
+    {"caseNumber": "1017", "createdAt": "2026-11-25T08:35:00+01:00", "site": "DEMO-CAMPUS", "description": "There is an issue near the entrance. Please check."},
+    {"QMNUM": "2018", "RECEIVED_AT": "2026-11-25T08:42:00+01:00", "WERK": "DEMO-CAMPUS", "QMTXT": "Inspection of lighting in north lobby", "TPLNR": "NORTH-LOBBY", "EQUNR": "LIGHT-N-018", "AUART": "PREVENTIVE", "PLANNED_START": "2027-01-04T08:00:00+01:00"}
+  ]
+}

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Fraport Maintenance Intelligence</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --paper:#fff; --base:#f4f6f3; --dark:#142820; --dark2:#1f382e; --ink:#172a22;
+  --muted:#53645a; --line:#dbe3dd; --green:#195c43; --mint:#e4f2e9;
+  --warn:#7e4d12; --warnbg:#fbefda; --red:#982f34; --redbg:#fae7e6;
+  font:14px/1.5 system-ui,"Segoe UI",sans-serif; color:var(--ink);
+}
+*{box-sizing:border-box} body{margin:0;background:var(--base)} button,input,select,textarea{font:inherit}
+[hidden]{display:none!important} a{color:var(--green)} button{cursor:pointer} button:disabled{cursor:default;opacity:.52}
+:focus-visible{outline:2px solid #19815b;outline-offset:3px} button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+.skip{position:absolute;top:-200px;z-index:8;padding:.6rem 1rem;background:white}
+.skip:focus{top:8px;left:8px}
+.shell{display:grid;grid-template-columns:214px minmax(0,1fr);min-height:100dvh}
+.rail{background:var(--dark);color:white;display:flex;flex-direction:column;gap:27px;padding:23px 15px;position:sticky;align-self:start;top:0;min-height:100dvh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.mark{width:35px;height:35px;border:1px solid #61917d;border-radius:8px;display:grid;place-items:center;color:#c9efdc;flex:none}
+.brand div{font-size:13px;font-weight:680;line-height:1.25}.brand div span{color:#b1c5b9;font-size:11px;font-weight:450;display:block;margin-top:3px}
+.nav{display:grid;gap:3px}.nav button{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#d1e0d8;padding:9px 10px;border-radius:7px;display:flex;align-items:center;gap:9px;font-size:13px;white-space:nowrap;transition:background .15s,border .15s}
+.nav button:hover{background:var(--dark2)}.nav button[aria-current=page]{background:var(--dark2);border-color:#3b574b;color:white;font-weight:680}
+.nav svg,.mark svg,.status-dot{flex:none}.nav .nav-number{margin-left:auto;color:#c1d3c8;font-variant-numeric:tabular-nums;font-size:11px}
+.rail-foot{margin-top:auto;padding:13px 6px 0;border-top:1px solid #3a5045;color:#b8cfc2;font-size:11px}.rail-foot strong{display:block;color:#e4f4eb;font-size:12px;margin-bottom:3px}
+.main{min-width:0}.top{min-height:55px;padding:0 23px;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;border-bottom:1px solid var(--line)}
+.crumb{font-size:12px;color:var(--muted);font-weight:550}.scope{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:11px;white-space:nowrap}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--green)}.scope .status-dot{background:#7e653d}
+.workspace{padding:23px 23px 28px;max-width:1700px;margin:0 auto}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:15px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(24px,2.5vw,33px);line-height:1.12;letter-spacing:-.035em}
+.desc{margin-top:6px;color:var(--muted);font-size:13px}.btns{display:flex;gap:7px;flex-wrap:wrap}
+.btn{padding:7px 11px;border:1px solid #cdd9cf;border-radius:7px;background:var(--paper);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:650;font-size:12px;min-height:35px;white-space:nowrap;transition:background .15s,border .15s}
+.btn:hover:not(:disabled){background:#f0f4f0;border-color:#a1b4a8}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover:not(:disabled){background:#124731;border-color:#124731}
+.critical{background:var(--red);border-color:var(--red);color:white}.critical:hover:not(:disabled){background:#731f25;border-color:#731f25}
+.lineage{margin-bottom:14px;display:flex;align-items:stretch;border:1px solid var(--line);background:white;border-radius:9px;overflow:hidden}
+.stage{display:flex;align-items:center;gap:9px;padding:8px 12px;border:0;border-right:1px solid var(--line);min-width:0;background:none;text-align:left;color:var(--muted);font-size:11px;flex:1}
+.stage:hover{background:#f7f9f6}.stage strong{display:block;color:var(--ink);font-weight:650;font-size:12px;white-space:nowrap}.stage:last-child{border-right:0}.stage .stage-num{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#edf2ed;color:#405748;font-weight:700;flex:none;font-size:10px}
+.stage.active .stage-num{background:var(--green);color:white}.stage.active{box-shadow:inset 0 -2px var(--green)}
+.feedback{padding:8px 12px;margin-bottom:11px;border:1px solid #cee1d4;background:var(--mint);border-radius:7px;color:#1c503a;font-size:12px;overflow-wrap:anywhere}
+.feedback.error{color:#76262a;background:var(--redbg);border-color:#efc9c8}
+.layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(326px,1fr);gap:13px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:9px;min-width:0;overflow:hidden}
+.panel-header{padding:11px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.panel-header h2{font-size:14px;letter-spacing:-.014em}
+.filters{display:flex;gap:4px;flex-wrap:wrap}.filters button,.detail-tabs button{border:1px solid transparent;background:none;padding:4px 6px;color:var(--muted);font-size:11px;border-radius:5px;white-space:nowrap}.filters button:hover,.detail-tabs button:hover{background:var(--base)}.filters button[aria-pressed=true]{background:var(--mint);color:var(--green);font-weight:700}
+.query{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);min-width:0}.query input{width:100%;border:0;color:var(--ink);outline:none;background:white;font-size:12px;min-height:26px}.query:focus-within{box-shadow:inset 0 -2px #62a587}.query svg{flex:none;color:var(--muted)}.query small{color:var(--muted);font-size:10px;white-space:nowrap}
+.selection{padding:7px 12px;background:#eef6f0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--green);font-weight:650}
+.scroller{max-height:56vh;overflow:auto}.orders{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px}
+.orders th{position:sticky;top:0;z-index:1;background:#f7f9f6;border-bottom:1px solid var(--line);color:#4c6052;font-size:10px;font-weight:700;letter-spacing:.024em;white-space:nowrap}
+.orders th,.orders td{padding:7px 7px;vertical-align:middle}.orders td{border-bottom:1px solid #eef1ed}.orders tr:last-child td{border-bottom:0}
+.orders th:first-child,.orders td:first-child{padding-left:11px;padding-right:1px;width:28px}.orders tbody tr{cursor:pointer}.orders tbody tr:hover{background:#f5f9f5}.orders tbody tr.current{background:#edf6ef}.orders tbody tr.current td:nth-child(2){box-shadow:inset 2px 0 #4f9470}
+.orders input{margin:0;accent-color:var(--green);width:14px;height:14px;vertical-align:middle}.orders input:disabled{opacity:0}
+.order-link{border:0;padding:0;background:none;text-align:left;color:var(--ink);font-size:12px;font-weight:640;display:block;max-width:100%;overflow-wrap:anywhere}.order-link:hover{text-decoration:underline}
+.order-id{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;display:block;margin-top:1px}.cell-code{font-size:10px;font-weight:650;white-space:nowrap;color:#43554a}
+.pill{display:inline-flex;gap:4px;align-items:center;font-weight:650;font-size:10px;line-height:1.15;padding:4px 6px;border-radius:100px;background:#eff3f0;color:#4e6154;white-space:nowrap}
+.pill.ready,.pill.dispatched,.pill.linked{background:var(--mint);color:var(--green)}.pill.exception{background:var(--warnbg);color:var(--warn)}.pill.escalated,.pill.p1{background:var(--redbg);color:var(--red)}
+.footerline{border-top:1px solid var(--line);padding:7px 12px;font-size:11px;color:var(--muted)}
+.case-head{padding:14px 14px 11px}.case-kicker{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;color:var(--muted);font-size:11px}
+.case-head h2{font-size:19px;letter-spacing:-.026em;line-height:1.18;overflow-wrap:anywhere}
+.case-head p{font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.detail-tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
+.detail-tabs button{border-radius:0;border-bottom:2px solid transparent;padding:6px 4px;font-size:11px}.detail-tabs button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green);font-weight:700}
+.detail-body{padding:11px 13px;max-height:46vh;overflow:auto}.detail-status{font-size:11px;padding:7px 9px;background:#f2f6f1;border-left:3px solid #7f9c87;border-radius:3px;margin-bottom:8px;overflow-wrap:anywhere}.detail-status.urgent{background:var(--redbg);border-color:var(--red);color:#79242b}
+.field-list{margin:0}.field-list div{display:grid;grid-template-columns:73px 1fr;gap:1px 6px;border-bottom:1px solid #edf0ec;padding:5px 0}.field-list div:last-child{border-bottom:0}.field-list dt{color:var(--muted);font-size:11px;padding-top:1px;overflow-wrap:anywhere}.source-fields div{grid-template-columns:minmax(100px,32%) minmax(0,1fr)}.field-list dd{margin:0;min-width:0;overflow-wrap:anywhere}.field-list b{font-size:12px;display:block}.field-list small{font-size:10.5px;color:var(--muted);display:block}
+.relations{margin-top:4px;display:grid;gap:0;padding-left:4px}.junction{position:relative;margin-left:10px;border-left:1px solid #a7bead;padding:0 0 11px 18px}.junction:before{content:"";position:absolute;left:-1px;top:11px;width:12px;height:1px;background:#a7bead}.junction:last-child{border-left-color:transparent}.junction:last-child:after{content:"";position:absolute;left:-1px;top:0;width:1px;height:12px;background:#a7bead}
+.node{display:flex;gap:7px;align-items:start}.node-mark{background:var(--mint);color:var(--green);border-radius:5px;width:22px;height:22px;display:grid;place-items:center;font-size:10px;font-weight:750;flex:none}.node b{font-size:12px;display:block;overflow-wrap:anywhere}.node small{display:block;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+.action-bar{border-top:1px solid var(--line);padding:10px 13px}.action-bar .btn{min-height:31px;padding:5px 7px;font-size:11px}
+.action-form{padding-top:9px;display:grid;gap:5px}.action-form label,.upload label{font-weight:650;font-size:11px}.action-form textarea,.action-form select,.upload select{width:100%;border:1px solid #cdd9cf;background:white;border-radius:6px;padding:5px 7px;font-size:12px;color:var(--ink)}.action-form textarea{min-height:52px;resize:vertical}
+.block{padding:14px}.block h2{font-size:16px;margin-bottom:5px}.block p{color:var(--muted);font-size:12px}.empty{display:grid;gap:6px;padding:25px 16px;color:var(--muted);min-height:110px;align-content:center}.empty b{color:var(--ink);font-size:13px}
+.empty-main{padding:26px 22px;min-height:240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.7fr);gap:24px;align-items:center}.empty-main h2{font-size:21px;letter-spacing:-.027em;line-height:1.18;margin-bottom:7px}.empty-main p{max-width:44ch;color:var(--muted);margin-bottom:10px}.empty-main .relations{padding:14px 0;border-left:1px solid var(--line)}
+.section-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.section-table th,.section-table td{padding:8px 10px;border-bottom:1px solid #eef1ed;vertical-align:top;overflow-wrap:anywhere}.section-table th{background:#f7f9f6;color:var(--muted);font-size:11px}.table-wrap{overflow:auto}.sources-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.42fr);gap:13px;align-items:start}.upload{display:grid;gap:8px}.upload input{width:100%;font-size:11px}.download-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.raw{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--base);padding:8px;border-radius:5px;margin:5px 0 0;color:#405748;font-size:10px}
+.candidates{display:grid;gap:4px;margin-top:8px}.candidate{padding:6px 7px;background:#f4f6f3;border-radius:5px;font-size:11px;overflow-wrap:anywhere}.candidate b{display:block}
+dialog.dispatch-preview{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0;width:min(760px,calc(100% - 20px));max-height:calc(100dvh - 26px);box-shadow:0 14px 44px #12281b33}
+dialog.dispatch-preview::backdrop{background:#14282080}
+.dispatch-preview header,.preview-actions{padding:13px 15px}.dispatch-preview h2{font-size:19px;letter-spacing:-.02em}
+.dispatch-preview p{font-size:12px;color:var(--muted);margin-top:4px}
+.dispatch-preview .preview-table{max-height:52vh;overflow:auto}
+.dispatch-preview table th,.dispatch-preview table td{padding:7px 9px}.dispatch-preview th{position:sticky;top:0;z-index:1}
+.preview-actions{border-top:1px solid var(--line);display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.dispatch-preview .feedback{margin:8px 12px}
+kbd{font:inherit} @media(max-width:1120px){.shell{grid-template-columns:168px minmax(0,1fr)}.rail{padding-inline:10px}.workspace{padding-inline:13px}.top{padding-inline:13px}.layout{gap:9px}.nav button{padding-left:7px}}
+@media(max-width:890px){.shell{display:block}.rail{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;min-height:0;position:relative;padding:9px 12px;gap:7px 14px}.brand{padding:0}.rail-foot{display:none}.nav{display:flex;gap:2px;overflow:auto}.nav button{padding:5px 6px}.nav svg{display:none}.nav .nav-number{margin-left:1px}.top{min-height:38px}.layout{grid-template-columns:minmax(0,1.1fr) minmax(280px,1fr)}.workspace{padding-top:15px}.scroller{max-height:55vh}}
+@media(max-width:640px){.top{display:none}.nav{width:100%}.workspace{padding:12px 10px}.heading{align-items:start;flex-direction:column;margin-bottom:9px}.desc{font-size:12px}.stage{padding:6px 4px;gap:3px}.stage strong{font-size:10px}.stage small{display:none}.stage .stage-num{width:15px;height:15px;font-size:8px}.layout,.sources-layout,.empty-main{grid-template-columns:minmax(0,1fr)}.scroller{max-height:42vh}.detail-body{max-height:none}.empty-main .relations{display:none}.orders th,.orders td{padding-inline:4px}.section-table th,.section-table td{padding:6px}.case-head h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.related-intake{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.related-intake .order-link{font-size:11px;white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19V5h16M4 15h5l3-7 3 8 2-3h3"/><circle cx="20" cy="13" r="1.7" fill="currentColor"/></svg></span>
+      <div>Fraport Maintenance<span>Intelligence · DF94</span></div>
+    </div>
+    <nav class="nav" aria-label="Workspace">
+      <button id="tab-queue" data-tab="queue" aria-current="page"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>Dispatch queue <span class="nav-number" id="nav-queue"></span></button>
+      <button id="tab-sources" data-tab="sources"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>Source imports <span class="nav-number" id="nav-sources"></span></button>
+      <button id="tab-objects" data-tab="objects"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m11 8-5 7m7-7 5 7M8 18h8"/></svg>Linked objects</button>
+      <button id="tab-audit" data-tab="audit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M7 3h10v17H7zM10 8h4m-4 4h4m-4 4h4"/></svg>Decision log</button>
+    </nav>
+    <div class="rail-foot"><strong>Presales sandbox</strong>Synthetic airport data · actions stored locally</div>
+  </aside>
+  <main id="main" class="main">
+    <div class="top"><span class="crumb" id="crumb">DF94 workspace / Dispatch queue</span><span class="scope"><span class="status-dot"></span> Synthetic demo · local workspace</span></div>
+    <div class="workspace">
+      <header class="heading">
+        <div><h1 id="page-title" tabindex="-1">Dispatch queue</h1><p class="desc" id="page-description">Turn historical tickets into reviewable dispatch decisions.</p></div>
+        <div class="btns"><button class="btn" id="load-sample">Load sample sources</button><button class="btn primary" id="run-dispatch" disabled>Run dispatch</button></div>
+      </header>
+      <div class="lineage" aria-label="Processing stages">
+        <button class="stage" data-tab="sources" id="stage-sources"><span class="stage-num">1</span><span><strong>Import</strong><small id="stage-data">SAP-PM and CRM</small></span></button>
+        <button class="stage" data-tab="objects" id="stage-objects"><span class="stage-num">2</span><span><strong>Reconcile</strong><small id="stage-links">Equipment and locations</small></span></button>
+        <button class="stage active" data-tab="queue" id="stage-queue"><span class="stage-num">3</span><span><strong>Dispatch</strong><small id="stage-decisions">Review and act</small></span></button>
+      </div>
+      <div id="feedback" class="feedback" role="status" hidden></div>
+      <section id="queue" aria-label="Dispatch queue"></section>
+      <section id="sources" aria-label="Source imports" hidden></section>
+      <section id="objects" aria-label="Linked objects" hidden></section>
+      <section id="audit" aria-label="Decision log" hidden></section>
+    </div>
+  </main>
+</div>
+<dialog id="dispatch-preview" class="dispatch-preview" aria-labelledby="dispatch-preview-title" aria-describedby="dispatch-preview-description">
+  <header><h2 id="dispatch-preview-title">Review dispatch destinations</h2><p id="dispatch-preview-description">Check the proposals before recording dispatch in the local decision log.</p></header>
+  <div class="preview-table" role="region" aria-label="Proposed dispatch destinations" tabindex="0">
+    <table class="section-table"><thead><tr><th scope="col">Work order</th><th scope="col">Priority</th><th scope="col">Trade</th><th scope="col">Location</th><th scope="col">Provider</th></tr></thead><tbody id="dispatch-preview-rows"></tbody></table>
+  </div>
+  <div id="confirmation-error" class="feedback error" role="alert" hidden></div>
+  <div class="preview-actions"><button class="btn" id="cancel-dispatch" type="button" autofocus>Cancel</button><button class="btn" id="refresh-dispatch" type="button" hidden>Refresh queue</button><button class="btn primary" id="confirm-dispatch" type="button">Confirm dispatch</button></div>
+</dialog>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const api = '/api/ops/';
+  const axes = ['priority', 'trade', 'location', 'provider'];
+  const types = ['equipment', 'location', 'team', 'provider', 'work_order', 'source'];
+  const labels = {historical:'Closed in source', new:'Unprocessed', ready:'Ready', exception:'Exception', dispatched:'Dispatched', escalated:'Escalated', linked:'Linked'};
+  const panels = {
+    queue: ['Dispatch queue', 'Turn historical tickets into reviewable dispatch decisions.'],
+    sources: ['Source imports', 'Load SAP-PM and CRM export files into the local workspace.'],
+    objects: ['Linked objects', 'Trace work orders to equipment, locations, teams and providers.'],
+    audit: ['Decision log', 'Review recorded actions and export the local decision trail.']
+  };
+  const blank = {sources:[], orders:[], audit:[], totals:{}, revision:0};
+  let state = blank;
+  let tab = 'queue', filter = 'all', detail = 'evidence', active = '', query = '', objectType = 'all';
+  let selected = new Set(), action = '', preview = null, pending = true, importing = false, note = '', bad = false;
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function cap(value) {const label = String(value || '').replaceAll('_', ' '); return label.charAt(0).toUpperCase() + label.slice(1);}
+  function pill(value) {
+    return '<span class="pill ' + esc(value) + '">' + esc(labels[value] || value || '—') + '</span>';
+  }
+  function priority(order) {
+    const value = order.priority || (order.fields && order.fields.priority && order.fields.priority.value);
+    return value ? '<span class="pill ' + (value === 'P1' ? 'p1' : '') + '">' + esc(value) + '</span>' : '<span class="cell-code">—</span>';
+  }
+  function sourceName(value) {
+    const v = String(value || '');
+    if (/^sap/i.test(v)) return 'SAP-PM';
+    if (/^crm/i.test(v)) return 'CRM';
+    return v || '—';
+  }
+  function orderSource(order) {return sourceName(order.source_kind || order.source);}
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.valueOf())) return String(value);
+    return new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Berlin', dateStyle:'medium', timeStyle:'short'}).format(date);
+  }
+  function array(value) {return Array.isArray(value) ? value : [];}
+  function inputValue(value) {
+    if (value && typeof value === 'object') return value.value || value.id || value.name || value.label || '';
+    return value;
+  }
+  function options(values) {
+    return values.map(value => {
+      const key = inputValue(value);
+      return '<option value="' + esc(key) + '">' + esc(value && (value.label || value.name || key)) + '</option>';
+    }).join('');
+  }
+  function counts() {
+    const out = {all:state.orders.length, new:0, ready:0, exception:0, dispatched:0, escalated:0, linked:0, urgent:0, historical:0};
+    for (const order of state.orders) {
+      if (order.closed_at) {out.historical++; continue;}
+      if (Object.prototype.hasOwnProperty.call(out, order.status) && order.status !== 'all') out[order.status]++;
+      if (isUrgent(order) && (order.status === 'exception' || order.status === 'ready')) out.urgent++;
+    }
+    return out;
+  }
+  function isUrgent(order) {return order.priority === 'P1' || (order.fields?.priority?.value === 'P1');}
+  function matches(order) {
+    if (order.closed_at && filter !== 'all') return false;
+    if (filter === 'urgent' && !(isUrgent(order) && (order.status === 'exception' || order.status === 'ready'))) return false;
+    if (filter === 'resolved' && !['dispatched','escalated','linked'].includes(order.status)) return false;
+    if (!['all','urgent','resolved'].includes(filter) && order.status !== filter) return false;
+    const text = [order.id, order.summary, order.asset, order.location, order.provider, order.source, orderSource(order)].join(' ').toLowerCase();
+    return text.includes(query.trim().toLowerCase());
+  }
+  function activeOrder() {return state.orders.find(order => order.id === active);}
+  function selectOrder(id, focus) {
+    active = id;
+    detail = 'evidence';
+    action = '';
+    if ($('order-body')) {
+      renderRows();
+      renderInspector();
+    } else {
+      renderQueue();
+    }
+    const heading = $('case-selection');
+    if (focus) heading?.focus({preventScroll:true});
+    if (window.matchMedia('(max-width:640px)').matches) heading?.scrollIntoView({block:'start'});
+  }
+  function setTab(next) {
+    if (!panels[next]) return;
+    tab = next;
+    action = '';
+    render();
+  }
+  function show(message, error = false) {
+    note = message;
+    bad = error;
+    renderFeedback();
+  }
+  function renderFeedback() {
+    const el = $('feedback');
+    el.textContent = note;
+    el.hidden = !note;
+    el.classList.toggle('error', bad);
+    el.setAttribute('role', bad ? 'alert' : 'status');
+  }
+  async function request(path, payload) {
+    const res = await fetch(api + path, payload ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)} : {});
+    let data;
+    try { data = await res.json(); } catch { throw new Error('Could not read the workspace response.'); }
+    if (!res.ok) throw new Error(data.error || data.message || 'The workspace could not complete this operation.');
+    return data.state || data;
+  }
+  function accept(data) {
+    state = { ...blank, ...data, sources:array(data.sources), orders:array(data.orders), audit:array(data.audit) };
+    selected = new Set([...selected].filter(id => state.orders.some(order => order.id === id && order.status === 'ready')));
+    if (!activeOrder()) active = (state.orders.find(order => !order.closed_at) || state.orders[0])?.id || '';
+  }
+  async function change(path, payload, done, failed) {
+    if (pending) return;
+    pending = true;
+    renderButtons();
+    show('');
+    try {
+      accept(await request(path, payload));
+      if (done) done();
+      render();
+    } catch(error) {
+      if (failed) failed(error.message);
+      else show(error.message, true);
+    } finally {
+      pending = false;
+      renderButtons();
+    }
+  }
+  function renderButtons() {
+    const c = counts();
+    $('load-sample').disabled = pending || importing || state.sources.length > 0;
+    $('load-sample').classList.toggle('primary', !state.sources.length);
+    $('run-dispatch').classList.toggle('primary', Boolean(state.sources.length));
+    $('run-dispatch').disabled = pending || (!c.new && !state.orders.some(order => !order.closed_at && (order.status === 'ready' || order.status === 'exception')));
+    if ($('dispatch-selected')) $('dispatch-selected').disabled = pending || !selected.size;
+    if ($('submit-review')) $('submit-review').disabled = pending;
+    if ($('import-submit')) $('import-submit').disabled = pending || importing;
+    $('confirm-dispatch').disabled = pending || Boolean(preview?.failed);
+    $('cancel-dispatch').disabled = pending;
+    $('refresh-dispatch').disabled = pending;
+  }
+  function allEntities() {
+    const list = new Map();
+    for (const order of state.orders) {
+      for (const entity of array(order.entities)) {
+        if (!entity || !(entity.id || entity.label)) continue;
+        const key = entity.type + ':' + (entity.id || entity.label);
+        if (!list.has(key)) list.set(key, {entity, orders:[]});
+        list.get(key).orders.push(order);
+      }
+    }
+    return [...list.values()];
+  }
+  function render() {
+    const c = counts();
+    $('page-title').textContent = panels[tab][0];
+    $('page-description').textContent = panels[tab][1];
+    $('crumb').textContent = 'DF94 workspace / ' + panels[tab][0];
+    $('nav-queue').textContent = c.all || '';
+    $('nav-sources').textContent = state.sources.length || '';
+    for (const id of Object.keys(panels)) {
+      $(id).hidden = id !== tab;
+      const button = $('tab-' + id);
+      if (id === tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    for (const id of ['sources','objects','queue']) $('stage-' + id).classList.toggle('active', tab === id);
+    $('stage-data').textContent = state.sources.length ? state.sources.length + (state.sources.length === 1 ? ' source loaded' : ' sources loaded') : 'SAP-PM and CRM';
+    const linked = allEntities().filter(item => item.entity.type === 'equipment').length;
+    $('stage-links').textContent = linked ? linked + (linked === 1 ? ' equipment object' : ' equipment objects') : 'Equipment and locations';
+    $('stage-decisions').textContent = c.new ? c.new + ' awaiting run' : c.ready || c.exception ? c.ready + ' ready · ' + c.exception + ' exceptions' : 'Review and act';
+    if (tab === 'queue') renderQueue();
+    if (tab === 'sources') renderSources();
+    if (tab === 'objects') renderObjects();
+    if (tab === 'audit') renderAudit();
+    renderFeedback();
+    renderButtons();
+  }
+  function empty(title, copy) {return '<div class="empty"><b>' + esc(title) + '</b><p>' + esc(copy) + '</p></div>';}
+  function renderQueue(preserveQuery = false) {
+    const q = $('queue');
+    if (!state.orders.length) {
+      q.innerHTML = '<div class="panel empty-main"><div><h2>Load a batch to start</h2><p>Use the sample exports to see how SAP-PM and CRM records become linked work orders. Then run dispatch to apply the rules.</p><button class="btn" data-tab="sources">Open source imports</button></div>' +
+        '<div class="relations" aria-label="Workspace workflow"><div class="junction"><div class="node"><span class="node-mark">1</span><span><b>SAP-PM work orders and CRM requests</b><small>Keep the original rows and source files.</small></span></div></div><div class="junction"><div class="node"><span class="node-mark">2</span><span><b>Equipment and locations</b><small>Reconcile identifiers before assigning work.</small></span></div></div><div class="junction"><div class="node"><span class="node-mark">3</span><span><b>Dispatch and exceptions</b><small>Review proposals and record action.</small></span></div></div></div></div>';
+      return;
+    }
+    if (!preserveQuery || !$('order-body')) {
+      const c = counts();
+      const filters = [['all','All',c.all],['ready','Ready',c.ready],['exception','Exceptions',c.exception],['urgent','Urgent',c.urgent],['resolved','Resolved',c.dispatched+c.escalated+c.linked]];
+      q.innerHTML = '<div class="layout"><div class="panel"><div class="panel-header"><h2>Work orders</h2><div class="filters" role="group" aria-label="Filter work orders">' +
+        filters.map(([key,label,total]) => '<button type="button" data-filter="' + key + '" aria-pressed="' + (filter === key) + '">' + label + ' ' + total + '</button>').join('') +
+        '</div></div><div class="query"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg><input type="search" id="order-search" aria-label="Search orders" placeholder="Search tickets, equipment or provider" value="' + esc(query) + '"><small id="search-count"></small></div>' +
+        '<div class="selection" id="selection-bar" hidden></div><div class="scroller"><table class="orders"><thead><tr><th scope="col"><input type="checkbox" id="select-ready" aria-label="Select all ready orders"></th><th scope="col">Work order</th><th scope="col">Source</th><th scope="col">Priority</th><th scope="col">Status</th></tr></thead><tbody id="order-body"></tbody></table></div><div class="footerline" id="queue-foot"></div></div><section class="panel" id="inspector" aria-label="Selected work order"></section></div>';
+    }
+    renderRows();
+    renderInspector();
+  }
+  function renderRows() {
+    const found = state.orders.filter(matches);
+    const ordered = [...found].sort((a,b) => Number(isUrgent(b) && b.status === 'exception') - Number(isUrgent(a) && a.status === 'exception'));
+    $('search-count').textContent = ordered.length + ' shown';
+    $('order-body').innerHTML = ordered.length ? ordered.map(order => {
+      return '<tr data-order="' + esc(order.id) + '" data-status="' + esc(order.status) + '" class="' + (active === order.id ? 'current' : '') + '"><td><input type="checkbox" data-check="' + esc(order.id) + '" aria-label="Select ' + esc(order.id) + '"' + (order.status === 'ready' ? '' : ' disabled') + (selected.has(order.id) ? ' checked' : '') + '></td><td><button type="button" class="order-link" data-open="' + esc(order.id) + '" aria-label="Open ' + esc(order.id + ' ' + order.summary) + '">' + esc(order.summary) + '</button><span class="order-id">' + esc(order.id) + (order.asset ? ' · ' + esc(order.asset) : '') + '</span></td><td class="cell-code">' + esc(orderSource(order)) + '</td><td>' + priority(order) + '</td><td>' + pill(order.closed_at ? 'historical' : order.status) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5">' + empty('No matching work orders', 'Change the filter or clear the search.') + '</td></tr>';
+    const c = counts();
+    $('queue-foot').textContent = c.new ? c.new + ' work orders still need a dispatch run.' : 'Bulk dispatch is limited to ready orders.';
+    renderSelection(found);
+  }
+  function renderSelection(found = state.orders.filter(matches)) {
+    const ready = found.filter(order => order.status === 'ready');
+    const all = $('select-ready');
+    all.disabled = !ready.length;
+    all.checked = ready.length > 0 && ready.every(order => selected.has(order.id));
+    all.indeterminate = !all.checked && ready.some(order => selected.has(order.id));
+    const bar = $('selection-bar');
+    bar.hidden = !selected.size;
+    if (selected.size) bar.innerHTML = '<span>' + selected.size + (selected.size === 1 ? ' ready order selected' : ' ready orders selected') + '</span><button id="dispatch-selected" class="btn primary">Dispatch selected</button>';
+    renderButtons();
+  }
+  function rawFields(raw) {
+    if (!raw || typeof raw !== 'object') return empty('Source row unavailable', 'This item has no imported row attached.');
+    return '<dl class="field-list source-fields">' + Object.entries(raw).map(([key,value]) => '<div><dt>' + esc(key) + '</dt><dd><b>' + esc(value || '—') + '</b></dd></div>').join('') + '</dl>';
+  }
+  function graph(order) {
+    const entities = array(order.entities);
+    if (!entities.length) return empty('No linked objects', 'Run dispatch after importing the source records.');
+    return '<div class="relations">' + entities.map(entity => {
+      const initial = String(entity.type || '').charAt(0).toUpperCase();
+      const id = entity.id || entity.label;
+      const matches = allEntities().find(item => item.entity.type === entity.type && (item.entity.id || item.entity.label) === id);
+      const others = matches ? matches.orders.filter(other => other.id !== order.id) : [];
+      return '<div class="junction"><div class="node"><span class="node-mark" aria-hidden="true">' + esc(initial) + '</span><div><small>' + esc(cap(entity.type) + (entity.source ? ' · ' + entity.source : '')) + '</small><b>' + esc(entity.label || id) + '</b>' +
+        (entity.detail ? '<small>' + esc(entity.detail) + '</small>' : '') +
+        (entity.type === 'work_order' && state.orders.some(x => x.id === id && x.id !== order.id) ? '<button class="order-link" data-open="' + esc(id) + '">Open related order</button>' :
+        (others.length && entity.type === 'equipment' ? '<small>' + others.length + (others.length === 1 ? ' other order' : ' other orders') + ' · ' + others.slice(0,3).map(other => {
+          const original = other.raw?.EQUNR || other.raw?.assetId;
+          return '<span class="related-intake"><button class="order-link" data-open="' + esc(other.id) + '">' + esc(other.id) + '</button>' +
+            (original ? '<span>' + esc(original) + '</span>' : '') +
+            (other.closed_at ? '<span>Closed in source</span>' : '') + '</span>';
+        }).join('') + '</small>' : '')) + '</div></div></div>';
+    }).join('') + '</div>';
+  }
+  function evidence(order) {
+    if (order.status === 'new') return empty('Awaiting dispatch run', 'The source record is available. Run dispatch to calculate priority, trade, location and provider.');
+    const alert = order.reason ? '<div class="detail-status ' + (isUrgent(order) ? 'urgent' : '') + '">' + esc(order.reason) + '</div>' : '';
+    const fields = axes.map(axis => {
+      const field = (order.fields || {})[axis] || {};
+      return '<div><dt>' + cap(axis) + '</dt><dd><b>' + esc(field.value || order[axis] || 'Needs review') + '</b>' + (field.reason ? '<small>' + esc(field.reason) + '</small>' : '') + '</dd></div>';
+    }).join('');
+    const candidates = array(order.candidates).map(item => '<div class="candidate"><b>' + esc(item.id) + '</b>' + esc(item.summary || item.reason || '') + '</div>').join('');
+    return alert + '<dl class="field-list">' + fields + '</dl>' +
+      (candidates ? '<div class="candidates"><b>Possible earlier reports</b>' + candidates + '</div>' : '');
+  }
+  function actionForm(order) {
+    if (order.closed_at || !['ready','exception'].includes(order.status)) {
+      const review = order.review;
+      return review && typeof review === 'object' ? '<div class="action-bar"><b>' + esc(cap(review.action || order.status)) + '</b>' + (review.provider || review.candidate ? '<p>' + esc(review.provider || review.candidate) + '</p>' : '') + (review.reason ? '<p>' + esc(review.reason) + '</p>' : '') + '</div>' : '';
+    }
+    const urgent = isUrgent(order);
+    const actions = [];
+    if (order.status === 'ready' && !urgent) actions.push(['dispatch','Dispatch']);
+    if (!urgent && order.status === 'exception' && !array(order.candidates).length && array(order.provider_options).length) actions.push(['assign','Choose provider']);
+    if (!urgent && array(order.candidates).length) actions.push(['link','Link earlier report']);
+    actions.push(['escalate',urgent ? 'Escalate urgent case' : 'Escalate']);
+    const buttons = actions.map(([key,label]) => {
+      const style = (key === 'dispatch' || key === 'assign' || key === 'link') ? ' primary' : urgent ? ' critical' : '';
+      return '<button type="button" class="btn' + style + '" id="action-' + key + '" data-action="' + key + '" aria-pressed="' + (action === key) + '">' + label + '</button>';
+    }).join('');
+    const chooser = action === 'assign' ? '<label for="provider-choice">Eligible provider</label><select id="provider-choice" required>' + options(array(order.provider_options)) + '</select>' :
+      action === 'link' ? '<label for="candidate-choice">Earlier report</label><select id="candidate-choice" required>' + options(array(order.candidates).map(item => ({id:item.id,label:item.id + ' · ' + (item.summary || '')}))) + '</select>' : '';
+    const submit = action ? '<form class="action-form" id="decision-form">' + chooser +
+      '<label for="decision-reason">Decision reason</label><textarea id="decision-reason" required maxlength="500"></textarea><div class="btns"><button id="submit-review" class="btn primary" type="submit">Save decision</button><button type="button" class="btn" id="cancel-review">Cancel</button></div></form>' : '';
+    return '<div class="action-bar"><div class="btns">' + buttons + '</div>' + submit + '</div>';
+  }
+  function renderInspector() {
+    const order = activeOrder();
+    const panel = $('inspector');
+    if (!panel) return;
+    if (!order) {panel.innerHTML = empty('Choose a work order', 'Open a case to see the evidence and linked objects.'); return;}
+    const tabs = [['evidence','Decision evidence'],['links','Linked objects'],['source','Source row']];
+    panel.innerHTML = '<div class="case-head" tabindex="-1" id="case-selection"><div class="case-kicker"><span>' + esc(order.id) + ' · ' + esc(orderSource(order)) + '</span>' + pill(order.closed_at ? 'historical' : order.status) + '</div><h2>' + esc(order.summary) + '</h2><p>' + esc(formatDate(order.received_at)) + (order.asset ? ' · Equipment ' + esc(order.asset) : '') + '</p></div>' +
+      '<div class="detail-tabs" role="group" aria-label="Inspect selected case">' + tabs.map(([key,label]) => '<button type="button" id="detail-' + key + '" data-detail="' + key + '" aria-pressed="' + (detail === key) + '">' + label + '</button>').join('') + '</div>' +
+      '<div class="detail-body" id="case-body">' + (detail === 'links' ? graph(order) : detail === 'source' ? '<p class="desc">' + esc(order.source_name || order.source) + '</p>' + rawFields(order.raw || order.raw_record) : evidence(order)) + '</div>' + actionForm(order);
+  }
+  function renderSources() {
+    const list = state.sources.length ? '<div class="table-wrap"><table class="section-table"><thead><tr><th>Source system</th><th>Imported file</th><th>Rows</th><th>Origin</th></tr></thead><tbody>' + state.sources.map(src => '<tr><td><b>' + esc(sourceName(src.kind)) + '</b></td><td>' + esc(src.name) + '</td><td>' + esc(src.count) + '</td><td>' + esc(src.origin || src.provenance || (/^ops-/i.test(src.name || '') ? 'Synthetic sample' : 'Local upload')) + '</td></tr>').join('') + '</tbody></table></div>' : empty('No imported files', 'Load the sample exports or import a local CSV.');
+    $('sources').innerHTML = '<div class="sources-layout"><div class="panel"><div class="panel-header"><h2>Imported sources</h2></div>' + list + '<div class="block"><p>Use the sample files to see the column headers. Use synthetic or authorised open data in this local workspace.</p><div class="download-list"><a href="' + api + 'fixtures?kind=sap" download="ops-sap.csv">Download sample SAP-PM CSV</a><a href="' + api + 'fixtures?kind=crm" download="ops-crm.csv">Download sample CRM CSV</a></div></div></div>' +
+      '<form id="import-form" class="panel block upload"><h2>Import CSV</h2><label for="source-kind">Source format</label><select id="source-kind" name="kind"><option value="sap">SAP-PM work orders</option><option value="crm">CRM service requests</option></select><label for="source-file">CSV file</label><input id="source-file" type="file" accept=".csv,text/csv" required><button class="btn primary" type="submit" id="import-submit">Import file</button></form></div>';
+  }
+  function renderObjects() {
+    const list = allEntities();
+    const actual = objectType === 'all' ? list : list.filter(item => item.entity.type === objectType);
+    const filterSet = ['all', ...new Set([...types.filter(type => list.some(item => item.entity.type === type)), ...list.map(item => item.entity.type)])];
+    const table = actual.length ? '<div class="table-wrap"><table class="section-table"><thead><tr><th>Object</th><th>Reconciliation evidence</th><th>Work orders</th></tr></thead><tbody>' + actual.map(({entity,orders}) => '<tr><td><span class="order-id">' + esc(cap(entity.type)) + '</span><b>' + esc(entity.label || entity.id) + '</b></td><td>' + esc(entity.detail || '—') + (entity.source ? '<span class="order-id">' + esc(entity.source) + '</span>' : '') + '</td><td>' + orders.slice(0,20).map(order => '<button class="order-link" type="button" data-open="' + esc(order.id) + '">' + esc(order.id) + '</button>').join('') + (orders.length > 20 ? '<span class="order-id">' + orders.length + ' total</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : empty('No linked objects in this view', 'Import source files and run dispatch to inspect the linked objects.');
+    $('objects').innerHTML = '<div class="panel"><div class="panel-header"><h2>Object register</h2><div class="filters" role="group" aria-label="Object type">' + filterSet.map(key => '<button type="button" data-object="' + esc(key) + '" aria-pressed="' + (objectType === key) + '">' + esc(cap(key)) + '</button>').join('') + '</div></div>' + table + '</div>';
+  }
+  function renderAudit() {
+    const log = state.audit.length ? '<div class="table-wrap"><table class="section-table"><thead><tr><th>Time (CET/CEST)</th><th>Action</th><th>Work order</th><th>Reason</th></tr></thead><tbody>' + state.audit.map(event => '<tr><td>' + esc(formatDate(event.at)) + '</td><td><b>' + esc(cap(String(event.action || '').replaceAll('_',' '))) + '</b></td><td>' + (state.orders.some(order => order.id === event.id) ? '<button class="order-link" type="button" data-open="' + esc(event.id) + '">' + esc(event.id) + '</button>' : esc(event.id || '—')) + '</td><td>' + esc(event.reason || '—') + '</td></tr>').join('') + '</tbody></table></div>' : empty('No actions recorded', 'Dispatch a ready order or record a decision on an exception.');
+    $('audit').innerHTML = '<div class="panel"><div class="panel-header"><h2>Recorded actions</h2><a id="audit-export" class="btn" href="' + api + 'export" download>Export CSV</a></div>' + log + '</div>';
+  }
+  async function decide(kind, ids, reason = '', provider = '', candidate = '') {
+    await change('action', {action:kind, ids, revision:state.revision, reason, provider, candidate}, () => {
+      const status = {dispatch:'Sent to local dispatch log', assign:'Provider choice recorded', link:'Earlier report linked', escalate:'Escalation recorded'};
+      show(status[kind] + (ids.length > 1 ? ' · ' + ids.length + ' work orders.' : ' · ' + ids[0] + '.'));
+      selected.clear();
+      action = '';
+    });
+  }
+  function previewDispatch(ids, trigger) {
+    if (pending) return;
+    const orders = ids.map(id => state.orders.find(order => order.id === id));
+    if (!orders.length || orders.some(order => order?.status !== 'ready' || order?.closed_at)) {
+      show('Select ready orders before reviewing dispatch destinations.', true);
+      return;
+    }
+    preview = {ids, revision:state.revision, trigger, failed:false};
+    $('confirmation-error').hidden = true;
+    $('refresh-dispatch').hidden = true;
+    $('dispatch-preview-title').textContent = 'Review ' + ids.length + (ids.length === 1 ? ' dispatch destination' : ' dispatch destinations');
+    $('dispatch-preview-rows').innerHTML = orders.map(order =>
+      '<tr><td><b>' + esc(order.id) + '</b></td>' + axes.map(axis =>
+        '<td>' + esc(order[axis] || order.fields?.[axis]?.value || '—') + '</td>').join('') + '</tr>'
+    ).join('');
+    $('confirm-dispatch').textContent = 'Confirm dispatch · ' + ids.length;
+    renderButtons();
+    $('dispatch-preview').showModal();
+    $('cancel-dispatch').focus();
+  }
+  function previewError(message) {
+    preview.failed = true;
+    $('confirmation-error').textContent = message + ' Refresh the queue to check the current proposals.';
+    $('confirmation-error').hidden = false;
+    $('refresh-dispatch').hidden = false;
+    $('refresh-dispatch').disabled = false;
+    $('refresh-dispatch').focus();
+  }
+  async function confirmDispatch() {
+    if (!preview || preview.failed || pending) return;
+    if (preview.revision !== state.revision) {
+      previewError('The workspace revision changed.');
+      renderButtons();
+      return;
+    }
+    const {ids, revision} = preview;
+    await change('action', {action:'dispatch', ids, revision,
+      reason:'Dispatcher confirmed the priority, trade, location and provider shown in the dispatch preview.'}, () => {
+      $('dispatch-preview').close();
+      show('Sent to local dispatch log · ' + (ids.length === 1 ? ids[0] : ids.length + ' work orders') + '.');
+      for (const id of ids) selected.delete(id);
+      action = '';
+    }, previewError);
+  }
+  async function refreshPreview() {
+    if (pending || !preview?.failed) return;
+    pending = true;
+    renderButtons();
+    try {
+      accept(await request('state'));
+      $('dispatch-preview').close();
+      render();
+      show('Queue updated. Review the current proposals before dispatch.');
+    } catch(error) {
+      previewError(error.message);
+    } finally {
+      pending = false;
+      renderButtons();
+    }
+  }
+  $('dispatch-preview').addEventListener('cancel', event => {
+    if (pending) event.preventDefault();
+  });
+  $('dispatch-preview').addEventListener('close', () => {
+    const trigger = preview?.trigger;
+    preview = null;
+    queueMicrotask(() => ($(trigger) || $('page-title')).focus({preventScroll:true}));
+  });
+  document.addEventListener('click', event => {
+    const target = event.target;
+    const button = target.closest('button');
+    if (button?.dataset.tab) {setTab(button.dataset.tab); return;}
+    if (button?.id === 'load-sample') {
+      change('sample', {}, () => {
+        filter = 'all';
+        show(state.sources.length + ' sources loaded · ' + state.orders.length + ' work orders. Run dispatch to calculate proposals.');
+      });
+      return;
+    }
+    if (button?.id === 'run-dispatch') {
+      change('run', {revision:state.revision}, () => {
+        if (tab === 'sources') {
+          tab = 'queue';
+          filter = 'all';
+          query = '';
+          queueMicrotask(() => $('page-title').focus({preventScroll:true}));
+        }
+        const c = counts();
+        show('Dispatch run complete · ' + c.ready + ' ready · ' + c.exception + ' exceptions' + (c.historical ? ' · ' + c.historical + ' closed in source.' : '.'));
+      });
+      return;
+    }
+    if (button?.dataset.filter) {
+      filter = button.dataset.filter;
+      renderQueue();
+      document.querySelector('[data-filter="' + filter + '"]')?.focus({preventScroll:true});
+      return;
+    }
+    if (button?.dataset.object) {objectType = button.dataset.object; renderObjects(); return;}
+    if (button?.dataset.open) {
+      if (tab !== 'queue' || !state.orders.some(item => item.id === button.dataset.open && matches(item))) {
+        filter = 'all'; query = ''; setTab('queue');
+      }
+      selectOrder(button.dataset.open, true);
+      return;
+    }
+    if (target.closest('[data-order]') && !target.closest('input')) {selectOrder(target.closest('[data-order]').dataset.order, false); return;}
+    if (button?.dataset.detail) {detail = button.dataset.detail; renderInspector(); $('detail-' + detail)?.focus({preventScroll:true}); return;}
+    if (button?.dataset.action) {
+      const order = activeOrder();
+      if (!order || pending) return;
+      if (button.dataset.action === 'dispatch') {previewDispatch([order.id], button.id); return;}
+      action = button.dataset.action;
+      renderInspector();
+      ($('provider-choice') || $('candidate-choice') || $('decision-reason'))?.focus();
+      return;
+    }
+    if (button?.id === 'cancel-review') {action = ''; renderInspector(); return;}
+    if (button?.id === 'dispatch-selected') {previewDispatch([...selected], button.id); return;}
+    if (button?.id === 'cancel-dispatch') {$('dispatch-preview').close(); return;}
+    if (button?.id === 'confirm-dispatch') {confirmDispatch(); return;}
+    if (button?.id === 'refresh-dispatch') {refreshPreview();}
+  });
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'order-search') return;
+    query = event.target.value;
+    renderRows();
+  });
+  document.addEventListener('change', event => {
+    const target = event.target;
+    if (target.id === 'select-ready') {
+      for (const order of state.orders.filter(matches)) {
+        if (order.status === 'ready') {
+          if (target.checked) selected.add(order.id); else selected.delete(order.id);
+        }
+      }
+      renderRows();
+      $('select-ready')?.focus({preventScroll:true});
+    } else if (target.dataset.check) {
+      if (target.checked) selected.add(target.dataset.check); else selected.delete(target.dataset.check);
+      renderSelection();
+    }
+  });
+  document.addEventListener('submit', async event => {
+    if (event.target.id === 'decision-form') {
+      event.preventDefault();
+      const order = activeOrder();
+      if (!order || !action) return;
+      const reason = $('decision-reason').value.trim();
+      if (!reason) {show('Enter a reason for this decision.', true); return;}
+      await decide(action, [order.id], reason, $('provider-choice')?.value || '', $('candidate-choice')?.value || '');
+    } else if (event.target.id === 'import-form') {
+      event.preventDefault();
+      const file = $('source-file').files[0];
+      if (!file) return;
+      if (file.size > 150000) {show('Choose a CSV smaller than 150 KB.', true); return;}
+      const kind = $('source-kind').value;
+      importing = true;
+      renderButtons();
+      try {
+        const text = await file.text();
+        importing = false;
+        await change('import', {kind, name:file.name, text}, () => show('Imported ' + file.name + '. Run dispatch to process the batch.'));
+      } catch(error) {show(error.message, true);}
+      finally {importing = false; renderButtons();}
+    }
+  });
+  request('state').then(accept).catch(error => show(error.message, true)).finally(() => {pending = false; render();});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.sqlite*
+.playwright-cli/
+presales/.deck-build/
+presales/DF94-Demo-Locale.zip
+presales/MESSAGE.txt
+presales/FADI-DEFENDRE-DF94.md

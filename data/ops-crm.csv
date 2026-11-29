@@ -1,0 +1,10 @@
+caseNumber,createdAt,site,description,assetId,functionalLocation,severity,workOrderType,plannedStart,closedAt
+1008,2026-11-25T07:56:00+01:00,DEMO-CAMPUS,Automatic door out of service in north lobby,door-north-14,,,,,
+1007,2026-11-25T07:38:00+01:00,DEMO-CAMPUS,Automatic door out of service in north lobby,door-north-14,,,,,2026-11-25T07:50:00+01:00
+1013,2026-11-25T08:15:00+01:00,DEMO-CAMPUS,Ventilation out of service in south service room,ah-s-02,,,,,
+1014,2026-11-25T08:18:00+01:00,DEMO-CAMPUS,Tap dripping in south lobby,south-tap-11,,,,,
+1016,2026-11-25T08:28:00+01:00,DEMO-CAMPUS,Light fixture flickering in north lobby,,SOUTH-LOBBY,,,,
+1017,2026-11-25T08:35:00+01:00,DEMO-CAMPUS,There is an issue near the entrance. Please check.,,,,,,
+1021,2026-11-25T09:26:00+01:00,DEMO-CAMPUS,Tap dripping in south lobby near the service desk,south-tap-15,,,,,
+1022,2026-11-25T09:34:00+01:00,DEMO-CAMPUS,Entrance lighting flickering in north lobby,north-light-46,,P3,,,
+1023,2026-11-25T09:41:00+01:00,DEMO-CAMPUS,Burning smell from switchboard in north service room,north-cabinet-51,,P3,,,
